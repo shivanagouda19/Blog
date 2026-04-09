@@ -1,0 +1,24 @@
+<header class="site-header">
+    <div class="shell nav-shell">
+        <a href="/" class="brand" aria-label="Go to homepage">PES Blogs</a>
+        <nav aria-label="Main navigation" class="site-nav">
+            <a href="/">Home</a>
+            <% if (currentUser) { %>
+                <span class="nav-user">@<%= currentUser.username %></span>
+                <a href="/posts/new" class="btn btn-ghost">Create Post</a>
+                <a href="/logout" class="btn btn-ghost">Logout</a>
+            <% } else { %>
+                <a href="/login">Login</a>
+                <a href="/register" class="btn btn-ghost">Register</a>
+            <% } %>
+        </nav>
+    </div>
+
+    <% if (success) { %>
+        <div class="shell flash flash-success"><%= success %></div>
+    <% } %>
+
+    <% if (error) { %>
+        <div class="shell flash flash-error"><%= error %></div>
+    <% } %>
+</header>

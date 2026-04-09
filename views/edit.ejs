@@ -1,0 +1,42 @@
+<%- include("partials/head", { title: "PES Blogs | Edit Post" }) %>
+<%- include("partials/navbar") %>
+
+<section class="form-page" aria-label="Edit post">
+    <article class="panel form-panel">
+        <div class="page-head form-head">
+            <div>
+                <h1 class="page-title">Edit post</h1>
+                <p class="page-subtitle">Post id: <%= post.id %></p>
+            </div>
+        </div>
+
+        <p class="post-meta">Author: <span class="post-user">@<%= post.username || "anonymous" %></span></p>
+
+        <% if (post.image) { %>
+            <figure class="post-image-wrap preview-image">
+                <img src="<%= post.image %>" alt="Current post image" class="post-image">
+            </figure>
+        <% } %>
+
+        <form method="post" action="/posts/<%= post.id %>?_method=PATCH" enctype="multipart/form-data" class="form form-grid">
+            <div class="field file-field">
+                <label for="image">Replace image</label>
+                <input id="image" type="file" name="image" accept="image/*" aria-describedby="editImageHelp">
+                <p class="helper" id="editImageHelp">Choose a new image only if you want to update the current one.</p>
+            </div>
+
+            <div class="field">
+                <label for="caption">Caption</label>
+                <textarea id="caption" name="caption" required><%= post.caption %></textarea>
+            </div>
+
+            <div class="actions-row form-actions">
+                <button class="btn btn-primary btn-submit" type="submit">Save Changes</button>
+                <a href="/posts/<%= post.id %>" class="btn btn-secondary">View post</a>
+                <a href="/posts" class="btn btn-secondary">Back to posts</a>
+            </div>
+        </form>
+    </article>
+</section>
+
+<%- include("partials/footer") %>

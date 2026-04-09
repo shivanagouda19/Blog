@@ -1,0 +1,28 @@
+<%- include("partials/head", { title: "PES Blogs | Post Details" }) %>
+<%- include("partials/navbar") %>
+
+<article class="panel" aria-label="Post details">
+    <div class="page-head">
+        <div>
+            <h1 class="page-title">Post details</h1>
+            <p class="page-subtitle">Post id: <%= post.id %></p>
+        </div>
+    </div>
+
+    <p class="post-meta">Author: <span class="post-user">@<%= post.username || "anonymous" %></span></p>
+
+    <% if (post.image) { %>
+        <img src="<%= post.image %>" alt="Post image by <%= post.username || "anonymous" %>" class="post-image">
+    <% } %>
+
+    <p class="post-caption"><%= post.caption || "No caption provided." %></p>
+
+    <div class="actions-row">
+        <a href="/posts" class="btn btn-secondary">Back to posts</a>
+        <% if (currentUser && post.author && post.author.toString() === currentUser._id.toString()) { %>
+            <a href="/posts/<%= post.id %>/edit" class="btn btn-primary">Edit post</a>
+        <% } %>
+    </div>
+</article>
+
+<%- include("partials/footer") %>

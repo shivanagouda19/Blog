@@ -1,0 +1,63 @@
+<%- include("partials/head", { title: "PES Blogs | All Posts" }) %>
+<%- include("partials/navbar") %>
+
+<section class="page-head" aria-label="Posts heading">
+    <div>
+        <h1 class="page-title">Latest stories</h1>
+        <p class="page-subtitle">Read what people in your circle are sharing today.</p>
+    </div>
+    <a href="/posts/new" class="btn btn-primary">Create Post</a>
+</section>
+
+<section class="posts-grid" aria-label="Blog posts list">
+    <% if (!posts || posts.length === 0) { %>
+        <article class="panel empty-state">
+            <h2 class="page-title">No posts yet</h2>
+            <p>Be the first to share something with the community.</p>
+            <a href="/posts/new" class="btn btn-primary">Write your first post</a>
+        </article>
+    <% } %>
+
+    <% for (let post of posts) { %>
+        <% const canManage = currentUser && post.author && post.author.toString() === currentUser._id.toString(); %>
+        <article class="post-card">
+            <div class="post-card-head">
+                <div class="user-chip" aria-hidden="true">
+                    <%= ((post.username || "anonymous").trim().charAt(0) || "A").toUpperCase() %>
+                </div>
+                <div class="post-meta">
+                    <span class="post-user">@<%= post.username || "anonymous" %></span>
+                    <span class="post-time">Just now</span>
+                </div>
+            </div>
+
+            <% if (post.image) { %>
+                <figure class="post-image-wrap">
+                    <img src="<%= post.image %>" alt="Post image by <%= post.username || "anonymous" %>" class="post-image">
+                </figure>
+            <% } else { %>
+                <figure class="post-image-wrap image-placeholder" aria-label="No image available">
+                    <span>Image not available</span>
+                </figure>
+            <% } %>
+
+            <p class="post-caption"><%= post.caption || "No caption provided." %></p>
+
+            <div class="actions-row">
+                <button class="btn btn-soft count" type="button" aria-pressed="false" aria-label="Like this post">
+                    Like <span><%= typeof post.count === "number" ? post.count : 0 %></span>
+                </button>
+
+                    <a href="/posts/<%= post.id %>" class="btn btn-secondary">View</a>
+                <% if (canManage) { %>
+                    <a href="/posts/<%= post.id %>/edit" class="btn btn-secondary">Edit</a>
+                    <form method="post" action="/posts/<%= post.id %>?_method=DELETE" class="inline-form js-confirm-delete">
+                        <button class="btn btn-danger" type="submit">Delete</button>
+                    </form>
+                <% } %>
+            </div>
+        </article>
+    <% } %>
+</section>
+
+<%- include("partials/footer") %>

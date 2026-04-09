@@ -1,0 +1,35 @@
+<%- include("partials/head", { title: "PES Blogs | Create Post" }) %>
+<%- include("partials/navbar") %>
+
+<section class="form-page" aria-label="Create a new post">
+    <article class="panel form-panel">
+        <div class="page-head form-head">
+            <div>
+                <h1 class="page-title">Create a new post</h1>
+                <p class="page-subtitle">Share a moment with image and caption.</p>
+            </div>
+        </div>
+
+        <p class="post-meta">Posting as: <span class="post-user">@<%= currentUser.username %></span></p>
+
+        <form method="post" action="/posts" enctype="multipart/form-data" class="form form-grid">
+            <div class="field">
+                <label for="caption">Caption</label>
+                <textarea id="caption" name="caption" placeholder="Write your post..." required></textarea>
+            </div>
+
+            <div class="field file-field">
+                <label for="image">Upload image</label>
+                <input id="image" type="file" name="image" accept="image/*" aria-describedby="imageHelp">
+                <p class="helper" id="imageHelp">Optional. JPG, PNG, or WEBP files are recommended.</p>
+            </div>
+
+            <div class="actions-row form-actions">
+                <button class="btn btn-primary btn-submit" type="submit">Publish Post</button>
+                <a href="/posts" class="btn btn-secondary">Cancel</a>
+            </div>
+        </form>
+    </article>
+</section>
+
+<%- include("partials/footer") %>

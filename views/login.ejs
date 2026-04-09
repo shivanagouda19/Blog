@@ -1,0 +1,32 @@
+<%- include("partials/head", { title: "PES Blogs | Login" }) %>
+<%- include("partials/navbar") %>
+
+<section class="form-page" aria-label="Login">
+    <article class="panel form-panel">
+        <div class="page-head form-head">
+            <div>
+                <h1 class="page-title">Login</h1>
+                <p class="page-subtitle">Continue to create and manage your posts.</p>
+            </div>
+        </div>
+
+        <form method="post" action="/login" class="form form-grid">
+            <div class="field">
+                <label for="username">Username</label>
+                <input id="username" name="username" placeholder="Enter username" required>
+            </div>
+
+            <div class="field">
+                <label for="password">Password</label>
+                <input id="password" name="password" type="password" placeholder="Enter password" required>
+            </div>
+
+            <div class="actions-row form-actions">
+                <button class="btn btn-primary btn-submit" type="submit">Login</button>
+                <a href="/register" class="btn btn-secondary">Create account</a>
+            </div>
+        </form>
+    </article>
+</section>
+
+<%- include("partials/footer") %>
