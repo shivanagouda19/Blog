@@ -17,12 +17,38 @@
 
     <p class="post-caption"><%= post.caption || "No caption provided." %></p>
 
+    <% const authorId = post.author && post.author._id ? post.author._id.toString() : (post.author ? post.author.toString() : null); %>
+    <% const comments = Array.isArray(post.comments) ? post.comments : []; %>
+
     <div class="actions-row">
         <a href="/posts" class="btn btn-secondary">Back to posts</a>
-        <% if (currentUser && post.author && post.author.toString() === currentUser._id.toString()) { %>
+        <% if (currentUser && authorId === currentUser._id.toString()) { %>
             <a href="/posts/<%= post.id %>/edit" class="btn btn-primary">Edit post</a>
         <% } %>
     </div>
+
+    <section class="comments-section" aria-label="Comments section">
+        <h2 class="page-title comments-title">Comments (<%= comments.length %>)</h2>
+
+        <% if (currentUser) { %>
+            <form method="post" action="/posts/<%= post.id %>/comments" class="comment-form">
+                <input type="text" name="comment" placeholder="Write a comment..." maxlength="220" required>
+                <button class="btn btn-secondary" type="submit">Add Comment</button>
+            </form>
+        <% } else { %>
+            <p class="helper">Please <a href="/login" class="comment-link">log in</a> to add a comment.</p>
+        <% } %>
+
+        <% if (comments.length > 0) { %>
+            <ul class="comments-list">
+                <% for (let item of comments) { %>
+                    <li class="comment-item"><%= item %></li>
+                <% } %>
+            </ul>
+        <% } else { %>
+            <p class="helper">No comments yet. Start the conversation.</p>
+        <% } %>
+    </section>
 </article>
 
 <%- include("partials/footer") %>

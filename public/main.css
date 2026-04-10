@@ -286,6 +286,19 @@ body {
     margin: 0;
 }
 
+.comment-inline-form {
+    display: flex;
+    gap: 0.45rem;
+    align-items: center;
+}
+
+.comment-input {
+    width: 170px;
+    min-height: auto;
+    padding: 0.5rem 0.6rem;
+    border-radius: 10px;
+}
+
 .btn {
     display: inline-flex;
     align-items: center;
@@ -358,6 +371,56 @@ textarea:focus-visible {
 
 .panel {
     padding: 1.2rem;
+}
+
+.comments-section {
+    margin-top: 1.2rem;
+    border-top: 1px solid rgba(170, 198, 225, 0.14);
+    padding-top: 1rem;
+}
+
+.comments-title {
+    font-size: 1.2rem;
+    margin-bottom: 0.8rem;
+}
+
+.comment-form {
+    display: flex;
+    gap: 0.6rem;
+    align-items: center;
+    margin-bottom: 0.9rem;
+}
+
+.comment-form input {
+    flex: 1;
+    min-height: auto;
+}
+
+.comments-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: 0.5rem;
+}
+
+.comment-item {
+    padding: 0.55rem 0.7rem;
+    border-radius: 10px;
+    background: rgba(25, 43, 59, 0.42);
+    border: 1px solid rgba(141, 188, 224, 0.22);
+    color: #d8eaf8;
+    font-size: 0.95rem;
+}
+
+.comment-link {
+    color: #95dff4;
+    text-decoration: none;
+    font-weight: 700;
+}
+
+.comment-link:hover {
+    text-decoration: underline;
 }
 
 .form-page {

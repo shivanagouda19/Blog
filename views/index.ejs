@@ -19,7 +19,11 @@
     <% } %>
 
     <% for (let post of posts) { %>
-        <% const canManage = currentUser && post.author && post.author.toString() === currentUser._id.toString(); %>
+        <% const authorId = post.author && post.author._id ? post.author._id.toString() : (post.author ? post.author.toString() : null); %>
+        <% const canManage = currentUser && authorId === currentUser._id.toString(); %>
+        <% const likesCount = Array.isArray(post.likes) ? post.likes.length : 0; %>
+        <% const hasLiked = currentUser && Array.isArray(post.likes) && post.likes.some((likeId) => likeId.toString() === currentUser._id.toString()); %>
+        <% const commentsCount = Array.isArray(post.comments) ? post.comments.length : 0; %>
         <article class="post-card">
             <div class="post-card-head">
                 <div class="user-chip" aria-hidden="true">
@@ -44,9 +48,20 @@
             <p class="post-caption"><%= post.caption || "No caption provided." %></p>
 
             <div class="actions-row">
-                <button class="btn btn-soft count" type="button" aria-pressed="false" aria-label="Like this post">
-                    Like <span><%= typeof post.count === "number" ? post.count : 0 %></span>
-                </button>
+                <form method="post" action="/posts/<%= post.id %>/like" class="inline-form">
+                    <button class="btn btn-soft <%= hasLiked ? 'is-active' : '' %>" type="submit" aria-pressed="<%= hasLiked ? 'true' : 'false' %>" aria-label="Toggle like on this post">
+                        <%= hasLiked ? "❤️ Liked" : "🤍 Like" %> <span><%= likesCount %></span>
+                    </button>
+                </form>
+
+                <% if (currentUser) { %>
+                    <form method="post" action="/posts/<%= post.id %>/comments" class="inline-form comment-inline-form">
+                        <input type="text" name="comment" placeholder="Add comment..." class="comment-input" maxlength="160" required>
+                        <button class="btn btn-secondary" type="submit">Comment <span><%= commentsCount %></span></button>
+                    </form>
+                <% } else { %>
+                    <a href="/login" class="btn btn-secondary">Comment <span><%= commentsCount %></span></a>
+                <% } %>
 
                     <a href="/posts/<%= post.id %>" class="btn btn-secondary">View</a>
                 <% if (canManage) { %>
