@@ -2,7 +2,7 @@ const express = require("express");
 const app = express();
 const port = process.env.PORT || 8080;
 const path = require("path");
-const { v4: uuidv4 } = require("uuid");
+const dotenv = require("dotenv");
 const multer = require("multer");
 const methodOverride = require("method-override");
 const mongoose = require("mongoose");
@@ -11,17 +11,26 @@ const MongoStoreLib = require("connect-mongo");
 const MongoStore = MongoStoreLib.default || MongoStoreLib;
 const passport = require("passport");
 const LocalStrategy = require("passport-local");
+const { v2: cloudinary } = require("cloudinary");
+const { CloudinaryStorage } = require("multer-storage-cloudinary");
 const Post = require("./models/post");
 const User = require("./models/user");
 
+dotenv.config();
+
 const dbUrl = process.env.MONGO_URL || "mongodb://127.0.0.1:27017/blogApp";
 
-const storage = multer.diskStorage({
-    destination: (req, file, cb) => {
-        cb(null, "uploads/");
-    },
-    filename: (req, file, cb) => {
-        cb(null, uuidv4() + path.extname(file.originalname));
+cloudinary.config({
+    cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
+    api_key: process.env.CLOUDINARY_API_KEY,
+    api_secret: process.env.CLOUDINARY_API_SECRET
+});
+
+const storage = new CloudinaryStorage({
+    cloudinary,
+    params: {
+        folder: "pes-blogs",
+        allowed_formats: ["jpg", "jpeg", "png", "webp"]
     }
 });
 
@@ -88,7 +97,6 @@ app.set("views", path.join(__dirname, "views"));
 app.use(methodOverride("_method"));
 app.use(express.urlencoded({ extended: true }));
 app.use(express.static(path.join(__dirname, "public")));
-app.use("/uploads", express.static(path.join(__dirname, "uploads")));
 
 const store = MongoStore.create({
     mongoUrl: dbUrl,
@@ -202,7 +210,7 @@ app.post("/posts", isLoggedIn, upload.single("image"), asyncWrap(async (req, res
         return res.redirect("/posts/new");
     }
 
-    const image = req.file ? `/uploads/${req.file.filename}` : null;
+    const image = req.file ? req.file.path : null;
 
     const newPost = new Post({
         username: req.user.username,
@@ -214,6 +222,60 @@ app.post("/posts", isLoggedIn, upload.single("image"), asyncWrap(async (req, res
     await newPost.save();
     req.session.success = "Post created successfully.";
     res.redirect("/posts");
+}));
+
+app.post("/posts/:id/like", isLoggedIn, asyncWrap(async (req, res) => {
+    const { id } = req.params;
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+        return res.status(404).send("Post not found");
+    }
+
+    const post = await Post.findById(id);
+    if (!post) {
+        return res.status(404).send("Post not found");
+    }
+
+    if (!Array.isArray(post.likes)) {
+        post.likes = [];
+    }
+
+    const userId = req.user._id.toString();
+    const alreadyLiked = post.likes.some((likeId) => likeId.toString() === userId);
+
+    if (alreadyLiked) {
+        post.likes = post.likes.filter((likeId) => likeId.toString() !== userId);
+    } else {
+        post.likes.push(req.user._id);
+    }
+
+    await post.save();
+    res.redirect(req.get("referer") || "/posts");
+}));
+
+app.post("/posts/:id/comments", isLoggedIn, asyncWrap(async (req, res) => {
+    const { id } = req.params;
+    const { comment } = req.body;
+
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+        return res.status(404).send("Post not found");
+    }
+
+    const post = await Post.findById(id);
+    if (!post) {
+        return res.status(404).send("Post not found");
+    }
+
+    const trimmedComment = (comment || "").trim();
+    if (!trimmedComment) {
+        req.session.error = "Comment cannot be empty.";
+        return res.redirect(req.get("referer") || `/posts/${id}`);
+    }
+
+    post.comments.push(`${req.user.username}: ${trimmedComment}`);
+    await post.save();
+
+    req.session.success = "Comment added.";
+    res.redirect(req.get("referer") || `/posts/${id}`);
 }));
 
 app.get("/posts/:id", asyncWrap(async (req, res) => {
@@ -241,7 +303,7 @@ app.patch("/posts/:id", isLoggedIn, isOwner, upload.single("image"), asyncWrap(a
     };
 
     if (req.file) {
-        updateData.image = `/uploads/${req.file.filename}`;
+        updateData.image = req.file.path;
     }
 
     await Post.findByIdAndUpdate(id, updateData, { runValidators: true });
@@ -254,10 +316,6 @@ app.delete("/posts/:id", isLoggedIn, isOwner, asyncWrap(async (req, res) => {
     req.session.success = "Post deleted successfully.";
     res.redirect("/posts");
 }));
-
-app.get("/posts/:id/comments", (req, res) => {
-    res.status(501).send("Comments route not implemented yet.");
-});
 
 app.use((err, req, res, next) => {
     console.log(err);
