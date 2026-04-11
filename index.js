@@ -1,8 +1,10 @@
+if (process.env.NODE_ENV != "production") {
+require("dotenv").config();
+}
 const express = require("express");
 const app = express();
 const port = process.env.PORT || 8080;
 const path = require("path");
-const dotenv = require("dotenv");
 const multer = require("multer");
 const methodOverride = require("method-override");
 const mongoose = require("mongoose");
@@ -16,9 +18,9 @@ const { CloudinaryStorage } = require("multer-storage-cloudinary");
 const Post = require("./models/post");
 const User = require("./models/user");
 
-dotenv.config();
 
-const dbUrl = process.env.MONGO_URL || "mongodb://127.0.0.1:27017/blogApp";
+
+const dbUrl = process.env.DBURL || "mongodb://127.0.0.1:27017/blogApp";
 
 cloudinary.config({
     cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
